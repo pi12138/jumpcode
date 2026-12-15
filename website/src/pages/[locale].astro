@@ -3,11 +3,11 @@ import { base, read, repo, releaseSlug, version } from '../../project.mjs';
 import '../home.css';
 
 export function getStaticPaths() {
-  return [{ params: { locale: undefined } }, { params: { locale: 'en' } }];
+  return [{ params: { locale: 'zh' } }, { params: { locale: 'en' } }];
 }
 const en = Astro.params.locale === 'en';
 const t = (zh: string, english: string) => en ? english : zh;
-const home = base + (en ? 'en/' : '');
+const home = base + (en ? 'en/' : 'zh/');
 const workflow = base + 'workflow-' + t('zh', 'en');
 const notes = home + releaseSlug(version) + '/';
 const assets = repo + '/releases/download/' + version + '/';
@@ -41,7 +41,9 @@ const platforms = [
     <title>Jumpcode — {t('从 Linux 打开 Windows 上的 VS Code','Open VS Code on Windows from Linux')}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={base + 'favicon.svg'} />
-    <link rel="alternate" hreflang="zh-CN" href={new URL(base, Astro.site)} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL(base + 'zh/', Astro.site)} />
+    <link rel="canonical" href={new URL(home, Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(base, Astro.site)} />
     <link rel="alternate" hreflang="en" href={new URL(base + 'en/', Astro.site)} />
   </head>
   <body>
@@ -51,7 +53,7 @@ const platforms = [
         <a class="hidden sm:block" href="#scenarios">{t('使用场景','Use cases')}</a>
         <a href={home+'usage/'}>{t('文档','Docs')}</a>
         <a href={notes} class="hidden sm:block">{t('更新日志','Releases')}</a>
-        <a href={base + (en ? '' : 'en/')} lang={t('en','zh-CN')}>{t('EN','中文')}</a>
+        <a data-language={en ? 'zh' : 'en'} href={base + (en ? 'zh/' : 'en/')} lang={t('en','zh-CN')}>{t('EN','中文')}</a>
         <a href={repo} aria-label="GitHub" class="flex items-center gap-1">GitHub ↗</a>
       </nav>
     </header>
@@ -208,6 +210,13 @@ const platforms = [
       <a href={repo+'/issues'}>{t('反馈问题','Issues')} ↗</a>
     </footer>
     <script>
+      import { rememberLanguage } from '../language';
+      const switcher = document.querySelector<HTMLAnchorElement>('[data-language]')!;
+      switcher.addEventListener('click', () => {
+        rememberLanguage(switcher.dataset.language!);
+        switcher.search = location.search;
+        switcher.hash = location.hash;
+      });
       const en = document.documentElement.lang === 'en';
       const platform = document.querySelector<HTMLSelectElement>('#platform')!;
       platform.addEventListener('change', () => {

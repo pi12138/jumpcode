@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import { base, repo, releases, releaseSlug } from './project.mjs';
@@ -10,9 +11,10 @@ export default defineConfig({
   vite: { plugins: [tailwindcss()] },
   integrations: [starlight({
     title: 'Jumpcode',
-    defaultLocale: 'root',
+    defaultLocale: 'zh',
+    components: { LanguageSelect: './src/components/LanguageSelect.astro' },
     locales: {
-      root: { label: '简体中文', lang: 'zh-CN' },
+      zh: { label: '简体中文', lang: 'zh-CN' },
       en: { label: 'English', lang: 'en' },
     },
     social: [{ icon: 'github', label: 'GitHub', href: repo }],
@@ -23,5 +25,9 @@ export default defineConfig({
         items: releases.map(tag => ({ slug: releaseSlug(tag), label: tag })),
       },
     ],
+  }), sitemap({
+    // Index only language-specific pages, excluding the entry point and old links.
+    filter: url => ['zh', 'en'].some(lang => new URL(url).pathname.startsWith(base + lang + '/')),
+    i18n: { defaultLocale: 'zh', locales: { zh: 'zh-CN', en: 'en' } },
   })],
 });

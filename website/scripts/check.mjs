@@ -8,10 +8,14 @@ for (const file of readdirSync('dist', { recursive: true })) {
   }
 }
 const errors = new Set();
-for (const locale of ['', 'en/']) {
+const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+for (const locale of ['', 'zh/', 'en/']) {
   for (const slug of ['', 'start', 'usage', 'development', 'architecture', ...releases.map(releaseSlug)]) {
     const url = base + locale + (slug ? slug + '/' : '');
     if (!pages.has(url)) errors.add('Missing page ' + url);
+    if (sitemap.includes(url + '</loc>') !== Boolean(locale)) errors.add('Unexpected sitemap entry status ' + url);
+    if (!locale && slug && !pages.get(url)?.includes('href="' + base + 'zh/' + slug + '/"'))
+      errors.add('Missing Chinese fallback ' + url);
   }
 }
 for (const [path, html] of pages) {

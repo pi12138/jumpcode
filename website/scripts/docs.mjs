@@ -1,9 +1,9 @@
-import { mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { base, read, repo, releases, releaseSlug, version } from '../project.mjs';
 
 for (const en of [false, true]) {
-  const prefix = en ? 'en/' : '';
+  const prefix = en ? 'en/' : 'zh/';
   const root = 'src/content/docs/' + prefix;
   const suffix = en ? '.en.md' : '.md';
   const guide = read('README' + suffix);
@@ -13,6 +13,9 @@ for (const en of [false, true]) {
     ['development', 'development'], ...releases.map(tag => [tag, releaseSlug(tag)]),
   ]);
   for (const [name, slug] of pages) {
+    // Remove pre-migration generated pages that would shadow legacy redirects.
+    const oldPath = 'src/content/docs/' + slug + '.md';
+    if (!en && existsSync(oldPath)) unlinkSync(oldPath);
     let title, body;
     if (name === 'README') {
       title = en ? 'Install and get started' : '安装与快速开始';

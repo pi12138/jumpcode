@@ -11,7 +11,7 @@ npm run dev
 
 ## 内容维护
 
-- 首页位于 `src/pages/[...locale].astro`，默认中文，英文路径为 `/jumpcode/en/`。
+- 根入口优先使用手动选择的语言（localStorage 中的 jumpcode.language），其次使用浏览器首选语言。中文进入 `/jumpcode/zh/`，其他语言进入 `/jumpcode/en/`。明确语言的链接始终按路径展示。旧中文文档链接会转到对应中文页面。双语首页共用 `src/pages/[locale].astro`。
 - 安装步骤、命令和下载版本取自根目录的两份 README。发版时同步更新两种语言，并在 `docs/releases/` 保留对应版本的双语说明。发布前确认 GitHub Release 已提供两个压缩包和 SHA256SUMS。
 - `npm run dev` 和 `npm run build` 启动时会将使用、架构、开发和版本文档转换到 `src/content/docs/`。修改原文后重启开发服务器，避免编辑生成文件。架构页提供简要连接流程和 GitHub 原图链接。
 

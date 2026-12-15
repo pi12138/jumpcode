@@ -1,0 +1,14 @@
+---
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+---
+<LanguageSelect />
+<script>
+  import { rememberLanguage } from '../language';
+  document.addEventListener('change', (event) => {
+    const select = event.target;
+    if (select instanceof HTMLSelectElement && select.closest('starlight-lang-select')) {
+      const path = select.value.slice(import.meta.env.BASE_URL.length);
+      rememberLanguage(path.split('/')[0]);
+    }
+  }, true);
+</script>

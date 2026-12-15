@@ -1,0 +1,39 @@
+---
+import { base, releases, releaseSlug } from '../../project.mjs';
+import { preferenceKey } from '../language';
+
+export function getStaticPaths() {
+  // Old unprefixed documentation URLs were Chinese, even for English browsers.
+  return [undefined, 'start', 'usage', 'architecture', 'development', ...releases.map(releaseSlug)]
+    .map(entry => ({ params: { entry } }));
+}
+const entry = Astro.params.entry;
+const suffix = entry ? entry + '/' : '';
+const zh = base + 'zh/' + suffix;
+const en = base + 'en/' + suffix;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Jumpcode · 简体中文 / English</title>
+    <link rel="canonical" href={new URL(entry ? zh : base, Astro.site)} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL(zh, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(en, Astro.site)} />
+    {!entry && <link rel="alternate" hreflang="x-default" href={new URL(base, Astro.site)} />}
+    <script define:vars={{ zh, en, preferenceKey, legacy: Boolean(entry) }}>
+      let saved;
+      try { saved = localStorage.getItem(preferenceKey); } catch {}
+      const browser = navigator.languages?.[0] || navigator.language || '';
+      const preferChinese = saved === 'zh' || (saved !== 'en' && /^zh(-|$)/i.test(browser));
+      location.replace((legacy || preferChinese ? zh : en) + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Jumpcode</h1>
+      <a lang="zh-CN" href={zh}>简体中文</a> · <a href={en}>English</a>
+    </main>
+  </body>
+</html>

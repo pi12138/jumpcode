@@ -1,6 +1,8 @@
 # Jumpcode (`jc`)
 
-[English](README.en.md)
+**项目官网**　<https://pi12138.github.io/jumpcode/>
+
+[快速开始](https://pi12138.github.io/jumpcode/zh/start/) · [工作流对比视频](https://pi12138.github.io/jumpcode/zh/#comparison) · [English](README.en.md)
 
 ## 项目目的
 

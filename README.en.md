@@ -1,6 +1,8 @@
 # Jumpcode (`jc`)
 
-[简体中文](README.md)
+**Website**　<https://pi12138.github.io/jumpcode/>
+
+[Quick start](https://pi12138.github.io/jumpcode/en/start/) · [Workflow video](https://pi12138.github.io/jumpcode/en/#comparison) · [简体中文](README.md)
 
 ## Purpose
 

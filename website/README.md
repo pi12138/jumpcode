@@ -18,3 +18,19 @@ npm run dev
 ## 发布
 
 首次部署时，在 GitHub 仓库 Settings → Pages → Build and deployment 中选择 GitHub Actions。将改动合并到 main，或在 Actions 中手动运行 Website。拉取请求只构建和检查，main 发布 `website/dist/`。默认地址为 https://pi12138.github.io/jumpcode/ 。仓库根目录的 dist 用于 Go 发布包，与官网独立。
+
+## 更新工作流对比动画
+
+`public/workflow-{zh,en}.{png,mp4}` 是已经生成的封面和视频。日常构建无需视频依赖。修改 `video/render.cjs` 后，可在本目录用 Node 24 和支持 libx264 的 FFmpeg 重新生成。将 Open Sans 和 Noto Sans SC 的字体文件按脚本开头的相对路径放在 FONT_DIR 下。
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" @napi-rs/canvas@1.2.1
+export NODE_PATH="$tools/node_modules"
+export FONT_DIR=/path/to/fonts
+node video/render.cjs zh
+node video/render.cjs en
+npm run build
+```
+
+视频时长或示例命令变化时，同步更新首页的链接文字和图注。

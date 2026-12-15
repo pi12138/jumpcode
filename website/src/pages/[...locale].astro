@@ -8,6 +8,7 @@ export function getStaticPaths() {
 const en = Astro.params.locale === 'en';
 const t = (zh: string, english: string) => en ? english : zh;
 const home = base + (en ? 'en/' : '');
+const workflow = base + 'workflow-' + t('zh', 'en');
 const notes = home + releaseSlug(version) + '/';
 const assets = repo + '/releases/download/' + version + '/';
 const description = t(
@@ -75,7 +76,7 @@ const platforms = [
           <div class="mt-8 flex flex-wrap items-center gap-3 font-semibold">
             <a class="btn primary" href={home+'start/'}>{t('快速开始','Get started')} →</a>
             <a class="btn" href="#download">↓ {t('下载','Download')}</a>
-            <a class="accent text-sm px-1" href="#why">{t('为什么用 Jumpcode？','Why Jumpcode?')} ↓</a>
+            <a class="accent text-sm px-1" href="#comparison">{t('看 19 秒对比视频','Watch the 19s comparison')} ↓</a>
           </div>
         </div>
         <figure class="demo relative font-mono" aria-label={t('命令执行效果示意','Command demonstration')}>
@@ -108,10 +109,27 @@ const platforms = [
           'Remote-SSH 让 VS Code 可以读写 Linux 上的文件。单独开的 SSH 终端和 VS Code 各有自己的工作目录。你在终端里切换目录，编辑器并不知道你想打开哪个项目。',
           'Remote-SSH lets VS Code read and edit files on Linux. A separate SSH shell has its own working directory. Changing folders in that shell doesn’t tell the editor which project to open.'
         )}</p>
-        <p class="mt-4 leading-7 max-w-4xl">{t(
-          '比如你在 devvm 上排查测试失败的原因，从 ~/project 切换到 ~/project/api。此时运行 jc client .，Jumpcode 就把当前路径发给 Windows。Windows 根据配对记录找到 devvm，让 VS Code 直接打开 api 目录。项目文件仍留在 Linux。',
-          'Say you’re debugging a test on devvm and switch from ~/project to ~/project/api. Run jc client . and Jumpcode sends the current path to Windows. The pairing record identifies devvm, so VS Code opens the api folder. Your files stay on Linux.'
-        )}</p>
+        <figure id="comparison" class="mt-8 scroll-mt-6 grid lg:grid-cols-[1.9fr_1fr] gap-6 lg:gap-9 items-center">
+          <video class="w-full rounded-2xl bg-slate-950" controls playsinline preload="none"
+            width="1440" height="900" poster={workflow+'.png'} src={workflow+'.mp4'}
+            aria-labelledby="comparison-title" aria-describedby="workflow-summary">
+            <a href={workflow+'.mp4'}>{t('下载对比视频','Download comparison video')}</a>
+          </video>
+          <figcaption>
+            <h3 id="comparison-title" class="text-xl font-bold">{t('打开同一个目录，两种工作流','Two ways to open the same folder')}</h3>
+            <div id="workflow-summary" class="leading-7 mt-3">
+              <p>{t('你已通过 SSH 登录 devvm，正在','You’re logged into devvm over SSH, working in')} <code>~/project/api</code>{t(' 里排查问题。','.')}</p>
+              <dl class="my-4">
+                <dt class="font-semibold">{t('手动连接','Manual connection')}</dt>
+                <dd class="muted">{t('切到 Windows 上的 VS Code，在 Remote-SSH 中选择 devvm，再找到或输入 /home/me/project/api。','Switch to VS Code on Windows, choose devvm in Remote-SSH, then find or enter /home/me/project/api.')}</dd>
+                <dt class="font-semibold mt-3">{t('使用 Jumpcode（已配对）','With Jumpcode (already paired)')}</dt>
+                <dd class="muted">{t('留在当前终端，运行','In the same shell, run')} <code class="accent whitespace-nowrap">jc client .</code>{t('，VS Code 通过 Remote-SSH 打开同一个目录。',' to open the same folder over Remote-SSH.')}</dd>
+              </dl>
+            </div>
+            <p class="text-sm muted">{t('19 秒无声动画，展示操作步骤，非实机测速。','19-second silent simulation. Timing is illustrative.')}</p>
+            <a href={workflow+'.mp4'} download class="inline-block mt-2 text-sm accent underline">{t('下载视频','Download video')} (MP4)</a>
+          </figcaption>
+        </figure>
         <p class="mt-5 border-l-2 pl-4 leading-7 max-w-4xl">{t(
           '如果你常在独立终端里切换主机和项目，Jumpcode 能省下反复定位目录的操作。如果你一直在 VS Code 的远程终端里工作，或只打开一个固定项目，继续用 Remote-SSH 就够了。',
           'Jumpcode is most useful if you often switch hosts or projects in a separate terminal. If you work entirely in VS Code’s remote terminal or always open the same project, Remote-SSH alone may be enough.'

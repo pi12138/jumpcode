@@ -10,8 +10,18 @@ const t = (zh: string, english: string) => en ? english : zh;
 const home = base + (en ? 'en/' : '');
 const notes = home + releaseSlug(version) + '/';
 const assets = repo + '/releases/download/' + version + '/';
-const description = t('在 Linux 终端运行一条命令，用 Windows 上的 VS Code 打开当前目录。文件留在 Linux，编辑通过 Remote-SSH 完成。',
-  'Run one command in your Linux terminal to open the current folder in VS Code on Windows. Files stay on Linux, accessed over Remote-SSH.');
+const description = t(
+  '在 Linux 虚拟机里找到要改的项目，还得切回 Windows 选主机、找路径？首次配对后，在项目目录运行 jc client .，Windows 上的 VS Code 就会通过 Remote-SSH 打开这个目录。文件仍留在 Linux。',
+  'Already in the right folder on your Linux VM? After pairing, run jc client . there. VS Code on Windows opens that folder over Remote-SSH, so you can skip choosing a host and finding the path again. Files stay on Linux.'
+);
+const [beforeCommand, afterCommand] = description.split('jc client .');
+const usage = home + 'usage/#';
+const networks = [
+  [t('局域网里的独立主机', 'Linux on your LAN'), t('局域网中的独立-linux-主机', 'a-separate-linux-host-on-the-lan')],
+  [t('云服务器与 SSH 反向转发', 'Cloud VM via SSH reverse forwarding'), t('通过-ssh-反向转发访问云服务器', 'cloud-servers-through-ssh-reverse-forwarding')],
+  [t('跨网络使用 Tailscale', 'Across networks with Tailscale'), t('通过-tailscale-连接异地设备', 'connect-devices-through-tailscale')],
+  [t('多台 Linux 共用一个桌面', 'Multiple Linux hosts, one desktop'), t('多台-linux-主机分别配对', 'pair-multiple-linux-hosts')],
+];
 const guide = read(en ? 'README.en.md' : 'README.md');
 const commands = ['powershell', 'sh'].map(language => {
   const command = guide.split('```' + language + '\n')[1]?.split('\n```')[0];
@@ -38,6 +48,7 @@ const platforms = [
     <header class="border-b border-current/10">
       <nav class="wrap flex items-center gap-5 sm:gap-8 text-sm font-medium">
         <a href={home} class="flex items-center gap-2 mr-auto text-xl font-bold tracking-tight"><img src={base+'favicon.svg'} width="32" height="32" alt=""/>Jumpcode</a>
+        <a class="hidden sm:block" href="#scenarios">{t('使用场景','Use cases')}</a>
         <a href={home+'usage/'}>{t('文档','Docs')}</a>
         <a href={notes} class="hidden sm:block">{t('更新日志','Releases')}</a>
         <a href={base + (en ? '' : 'en/')} lang={t('en','zh-CN')}>{t('EN','中文')}</a>
@@ -51,10 +62,11 @@ const platforms = [
             <span class="size-1.5 rounded-full bg-current"></span>{version} · {t('发布说明','Release notes')} ↗
           </a>
           <h1 class="font-bold mt-6 mb-5">{t('从 Linux 终端','From Linux to')}<br/>{t('打开 ','')}<span>VS Code</span>{en ? '.' : ''}</h1>
-          <p class="muted max-w-md leading-8 text-lg">{description}</p>
-          <div class="mt-8 flex gap-3 font-semibold">
+          <p class="muted max-w-lg leading-8 text-lg">{beforeCommand}<code class="accent whitespace-nowrap font-semibold">jc client .</code>{afterCommand}</p>
+          <div class="mt-8 flex flex-wrap items-center gap-3 font-semibold">
             <a class="btn primary" href={home+'start/'}>{t('快速开始','Get started')} →</a>
             <a class="btn" href="#download">↓ {t('下载','Download')}</a>
+            <a class="accent text-sm px-1" href="#scenarios">{t('我该怎么用？','Which setup do I need?')} ↓</a>
           </div>
         </div>
         <figure class="demo relative font-mono" aria-label={t('命令执行效果示意','Command demonstration')}>
@@ -80,6 +92,31 @@ const platforms = [
           </div>
           <button id="replay" class="absolute bottom-0 right-3 text-sm">↻ {t('重播演示','Replay demo')}</button>
         </figure>
+      </section>
+      <section id="scenarios" class="border-t border-current/15 py-12">
+        <h2 class="text-2xl font-bold">{t('你现在在哪个终端？','Which terminal are you using?')}</h2>
+        <p class="muted mt-3 mb-6 leading-7">{t('同一个 Linux 项目，有两种打开方式。看你从哪里运行命令，就知道要装哪一端。','You can open the same Linux project from either terminal. Where you run the command determines what to install.')}</p>
+        <div class="grid gap-4 md:grid-cols-2">
+          <article class="card rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
+            <h3 class="font-bold text-xl">{t('在 Linux 里，打开当前目录','On Linux, open the current folder')}</h3>
+            <p class="muted leading-7">{t('比如你刚在虚拟机的 ~/project 里跑完测试，想回到 Windows 改代码。配对后，直接在这个终端运行下面的命令。点号代表当前目录。','You just ran tests in ~/project on a VM and want to edit the code on Windows. After pairing, run this in the same shell. The dot means the current folder.')}</p>
+            <pre class="example"><code>jc client .</code></pre>
+            <p class="leading-7">{t('两端都安装 Jumpcode。在 Windows 启动 jc server 并创建配对密钥，在 Linux 完成配对。以后保持服务运行即可。','Install Jumpcode on both systems. Start jc server and create a pairing token on Windows, then pair on Linux. Keep the Windows service running for future requests.')}</p>
+            <a class="accent font-semibold mt-auto" href={usage+t('首次使用从-linux-虚拟机打开项目','first-use-open-a-linux-vm-project')}>{t('跟着示例完成首次配对','Pair a Linux VM with Windows')} →</a>
+          </article>
+          <article class="card rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
+            <h3 class="font-bold text-xl">{t('在 Windows 里，指定远程项目','On Windows, choose a remote folder')}</h3>
+            <p class="muted leading-7">{t('比如你刚打开 PowerShell，已经知道项目在开发机的 /home/me/project。把 devvm 换成你的 SSH 主机别名或用户名@主机，再替换项目路径。','You opened PowerShell and already know the project path. Replace devvm with your SSH alias or user@host, and use your project’s absolute path.')}</p>
+            <pre class="example"><code>jc devvm:/home/me/project</code></pre>
+            <p class="leading-7">{t('只需在 Windows 安装 Jumpcode，无需启动服务或配对。要打开 Windows 本地的当前目录，运行','Install Jumpcode only on Windows. No server or pairing is needed. To open the current Windows folder, run')} <code class="accent whitespace-nowrap">jc .</code>{t('。','.')}</p>
+            <a class="accent font-semibold mt-auto" href={usage+t('从-windows-打开项目','open-from-windows')}>{t('查看 Windows 路径示例','See Windows path examples')} →</a>
+          </article>
+        </div>
+        <h3 class="font-bold text-lg mt-8 mb-2">{t('打开远程项目前，先检查连接','Before opening a remote folder')}</h3>
+        <p class="muted leading-7 max-w-4xl">{t('先在 Windows 确认能用 SSH 登录 Linux。若从 Linux 发起请求，还要确保 Linux 能连到 Windows 上的 jc server。根据你的网络环境查看配置方法。','Check that Windows can sign in to Linux over SSH. When starting from Linux, also make sure it can reach jc server on Windows. Choose a guide for your network.')}</p>
+        <ul class="grid gap-x-6 gap-y-3 mt-4 sm:grid-cols-2">
+          {networks.map(([label, anchor]) => <li><a class="accent underline underline-offset-4" href={usage+anchor}>{label} →</a></li>)}
+        </ul>
       </section>
       <section id="download" class="border-t border-current/15 py-12">
         <div class="flex items-center justify-between mb-6">

@@ -79,3 +79,12 @@ pre b { color: #7ad9fa; }
   .btn { font-size: .875rem; padding-inline: .8rem; }
   #download > div:first-child { align-items: start; flex-direction: column; gap: .5rem; }
 }
+.example {
+  background: #0d1b20;
+  color: #87f5d5;
+  padding: 1rem;
+  border-radius: .65rem;
+  font-size: clamp(.8rem, 3.2vw, 1rem);
+  overflow-x: auto;
+}
+#scenarios article { min-width: 0; }

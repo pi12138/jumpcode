@@ -1,0 +1,162 @@
+---
+import { base, read, repo, releaseSlug, version } from '../../project.mjs';
+import '../home.css';
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: 'en' } }];
+}
+const en = Astro.params.locale === 'en';
+const t = (zh: string, english: string) => en ? english : zh;
+const home = base + (en ? 'en/' : '');
+const notes = home + releaseSlug(version) + '/';
+const assets = repo + '/releases/download/' + version + '/';
+const description = t('在 Linux 终端运行一条命令，用 Windows 上的 VS Code 打开当前目录。文件留在 Linux，编辑通过 Remote-SSH 完成。',
+  'Run one command in your Linux terminal to open the current folder in VS Code on Windows. Files stay on Linux, accessed over Remote-SSH.');
+const guide = read(en ? 'README.en.md' : 'README.md');
+const commands = ['powershell', 'sh'].map(language => {
+  const command = guide.split('```' + language + '\n')[1]?.split('\n```')[0];
+  if (!command?.includes(version)) throw Error('Check installation instructions for ' + language);
+  return command;
+});
+const platforms = [
+  ['Windows', 'windows_amd64.zip', 'ZIP', t('桌面端', 'Desktop')],
+  ['Linux', 'linux_amd64.tar.gz', 'TAR.GZ', t('客户端', 'Client')],
+];
+---
+<!doctype html>
+<html lang={t('zh-CN','en')}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Jumpcode — {t('从 Linux 打开 Windows 上的 VS Code','Open VS Code on Windows from Linux')}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={base + 'favicon.svg'} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL(base, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(base + 'en/', Astro.site)} />
+  </head>
+  <body>
+    <header class="border-b border-current/10">
+      <nav class="wrap flex items-center gap-5 sm:gap-8 text-sm font-medium">
+        <a href={home} class="flex items-center gap-2 mr-auto text-xl font-bold tracking-tight"><img src={base+'favicon.svg'} width="32" height="32" alt=""/>Jumpcode</a>
+        <a href={home+'usage/'}>{t('文档','Docs')}</a>
+        <a href={notes} class="hidden sm:block">{t('更新日志','Releases')}</a>
+        <a href={base + (en ? '' : 'en/')} lang={t('en','zh-CN')}>{t('EN','中文')}</a>
+        <a href={repo} aria-label="GitHub" class="flex items-center gap-1">GitHub ↗</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero grid items-center gap-8 lg:grid-cols-2">
+        <div>
+          <a href={notes} class="release inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-mono">
+            <span class="size-1.5 rounded-full bg-current"></span>{version} · {t('发布说明','Release notes')} ↗
+          </a>
+          <h1 class="font-bold mt-6 mb-5">{t('从 Linux 终端','From Linux to')}<br/>{t('打开 ','')}<span>VS Code</span>{en ? '.' : ''}</h1>
+          <p class="muted max-w-md leading-8 text-lg">{description}</p>
+          <div class="mt-8 flex gap-3 font-semibold">
+            <a class="btn primary" href={home+'start/'}>{t('快速开始','Get started')} →</a>
+            <a class="btn" href="#download">↓ {t('下载','Download')}</a>
+          </div>
+        </div>
+        <figure class="demo relative font-mono" aria-label={t('命令执行效果示意','Command demonstration')}>
+          <div class="terminal window absolute">
+            <div class="bar"><i></i><i></i><i></i><span>Linux · bash</span></div>
+            <div class="p-5">
+              <div class="text-slate-400">me@devvm <b class="text-teal-300">~/project</b></div>
+              <div class="flex mt-2 gap-3 items-center"><b class="text-teal-300">$</b><code>jc client .</code>
+                <button id="copy" data-copy aria-label={t('复制命令','Copy command')} title={t('复制命令','Copy command')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+                </button>
+                <span  role="status" class="text-xs text-teal-300"></span>
+              </div>
+            </div>
+          </div>
+          <div class="editor window absolute">
+            <div class="bar"><i></i><i></i><i></i><span>Windows · VS Code</span></div>
+            <div class="flex text-xs sm:text-sm">
+              <div class="files border-r border-white/10 p-4 leading-7">⌄ PROJECT<br/>　▸ cmd<br/>　▸ internal<br/><b class="text-teal-300">　 main.go</b></div>
+              <pre class="p-4 leading-7"><span>package</span> main{"\n\n"}<span>func</span> <b>main</b>() {"{"}{"\n  "}cmd.Execute(){"\n}"}</pre>
+            </div>
+            <div class="bg-teal-700 px-4 py-1 text-xs">⟩⟨ &nbsp; SSH: devvm</div>
+          </div>
+          <button id="replay" class="absolute bottom-0 right-3 text-sm">↻ {t('重播演示','Replay demo')}</button>
+        </figure>
+      </section>
+      <section id="download" class="border-t border-current/15 py-12">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">{t('下载 Jumpcode','Download Jumpcode')}</h2>
+          <a class="accent text-sm font-mono" href={assets+'SHA256SUMS'}>SHA256SUMS ↗</a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {platforms.map(([name, file, format, role]) => (
+            <a class="card flex items-center gap-4 rounded-2xl p-5 sm:p-6" href={assets+'jumpcode_'+version+'_'+file}>
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                {name === 'Windows' ? <path d="M2 6l12-2v11H2zm14-2.3L30 1v14H16zM2 17h12v11L2 26zm14 0h14v14l-14-2.7z"/> :
+                <path fill="none" stroke="currentColor" stroke-width="2.5" d="M3 4h26v24H3zM8 10l6 6-6 6m9 0h7"/>}
+              </svg>
+              <div class="mr-auto"><h3 class="text-lg font-bold">{name}</h3><p class="muted text-sm">{role} · amd64</p></div>
+              <span class="accent font-mono">{format} ↓</span>
+            </a>
+          ))}
+        </div>
+        <p class="muted mt-5 text-sm leading-6">{t('从 Linux 发起请求时，两端都需安装。Windows 还需 VS Code、Remote-SSH 扩展和 OpenSSH 客户端。','For requests from Linux, install both packages. Windows also needs VS Code, Remote-SSH and the OpenSSH client.')} <a class="accent underline" href={home+'start/'}>{t('校验与安装','Verify and install')} →</a></p>
+        <details class="mt-6">
+          <summary class="cursor-pointer accent font-semibold">{t('按平台生成安装命令', 'Installation commands by platform')}</summary>
+          <div class="mt-4 rounded-xl bg-[#0d1b20] p-4 text-sm text-white">
+            <div class="flex items-center gap-3 flex-wrap">
+              <select id="platform" aria-label={t('平台','Platform')} class="bg-slate-800 rounded-md p-2">
+                <option value="0">Windows · PowerShell</option>
+                <option value="1">Linux · Shell</option>
+              </select>
+              <button class="ml-auto text-teal-300" data-copy>{t('复制','Copy')}</button>
+              <span role="status" class="text-teal-300"></span>
+            </div>
+            {commands.map((command, i) => (
+              <div data-command hidden={i !== 0}>
+                <p class="my-4 text-slate-300">{i === 0
+                  ? t('请先将 ZIP 和 SHA256SUMS 保存到 Downloads，核对 ZIP 的 SHA256 后再解压。', 'Save the ZIP and SHA256SUMS to Downloads and verify the ZIP hash before extracting.')
+                  : t('此脚本下载并校验安装包，安装到 ~/.local/bin。', 'Downloads and verifies the archive, then installs to ~/.local/bin.')}</p>
+                <pre class="overflow-x-auto pb-2"><code>{command}</code></pre>
+              </div>
+            ))}
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer class="wrap flex flex-wrap gap-6 border-t border-current/15 py-7 text-sm">
+      <span class="muted mr-auto">Jumpcode {version}</span>
+      <a href={home+'architecture/'}>{t('架构说明','Architecture')}</a>
+      <a href={home+'development/'}>{t('开发指南','Development')}</a>
+      <a href={repo+'/issues'}>{t('反馈问题','Issues')} ↗</a>
+    </footer>
+    <script>
+      const en = document.documentElement.lang === 'en';
+      const platform = document.querySelector<HTMLSelectElement>('#platform')!;
+      platform.addEventListener('change', () => {
+        document.querySelectorAll<HTMLElement>('[data-command]').forEach((panel, i) => {
+          panel.hidden = i !== platform.selectedIndex;
+        });
+      });
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        const feedback = button.nextElementSibling!;
+        button.addEventListener('click', async () => {
+          const source = button.id === 'copy' ? '.terminal code' : '[data-command]:not([hidden]) code';
+          try {
+            await navigator.clipboard.writeText(document.querySelector(source)!.textContent!);
+            feedback.textContent = en ? 'Copied' : '已复制';
+          } catch {
+            feedback.textContent = en ? 'Copy manually' : '请手动复制';
+          }
+          setTimeout(() => feedback.textContent = '', 2200);
+        });
+      }
+      document.querySelector('#replay')!.addEventListener('click', () => {
+        for (const element of document.querySelectorAll(".terminal code, .editor")) {
+          const animation = element.getAnimations()[0];
+          if (!animation) continue;
+          animation.cancel();
+          animation.play();
+        }
+      });
+    </script>
+  </body>
+</html>

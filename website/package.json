@@ -1,0 +1,21 @@
+{
+  "name": "jumpcode-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-docs": "node scripts/docs.mjs",
+    "dev": "npm run prepare-docs && astro dev",
+    "build": "npm run prepare-docs && astro build && node scripts/check.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.38.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^6.0.1",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}

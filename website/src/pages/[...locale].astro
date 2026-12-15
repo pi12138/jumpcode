@@ -11,10 +11,9 @@ const home = base + (en ? 'en/' : '');
 const notes = home + releaseSlug(version) + '/';
 const assets = repo + '/releases/download/' + version + '/';
 const description = t(
-  '在 Linux 虚拟机里找到要改的项目，还得切回 Windows 选主机、找路径？首次配对后，在项目目录运行 jc client .，Windows 上的 VS Code 就会通过 Remote-SSH 打开这个目录。文件仍留在 Linux。',
-  'Already in the right folder on your Linux VM? After pairing, run jc client . there. VS Code on Windows opens that folder over Remote-SSH, so you can skip choosing a host and finding the path again. Files stay on Linux.'
+  'Jumpcode 是一个命令行工具。它让你从 Linux 终端直接用 Windows 上的 VS Code 打开当前目录，免去重复选择远程主机、查找项目路径的步骤。',
+  'Jumpcode is a command-line tool that opens your current Linux folder in VS Code on Windows without making you select the host and find the folder again.'
 );
-const [beforeCommand, afterCommand] = description.split('jc client .');
 const usage = home + 'usage/#';
 const networks = [
   [t('局域网里的独立主机', 'Linux on your LAN'), t('局域网中的独立-linux-主机', 'a-separate-linux-host-on-the-lan')],
@@ -61,12 +60,22 @@ const platforms = [
           <a href={notes} class="release inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-mono">
             <span class="size-1.5 rounded-full bg-current"></span>{version} · {t('发布说明','Release notes')} ↗
           </a>
-          <h1 class="font-bold mt-6 mb-5">{t('从 Linux 终端','From Linux to')}<br/>{t('打开 ','')}<span>VS Code</span>{en ? '.' : ''}</h1>
-          <p class="muted max-w-lg leading-8 text-lg">{beforeCommand}<code class="accent whitespace-nowrap font-semibold">jc client .</code>{afterCommand}</p>
+          <h1 class="font-bold mt-6 mb-5">{t('同一个项目，','Find it once.')}<br/><span>{t('不用找两次','Open it here.')}</span></h1>
+          <p class="muted max-w-lg leading-8 text-lg">{t(
+            '你从 Windows 终端用 SSH 登录了 Linux，刚找到要改的项目。想用 Windows 上的 VS Code 编辑，却得再选一次远程主机、再找一遍目录。',
+            'You’re in the right project on Linux in a standalone SSH terminal. To edit it in VS Code on Windows, you might have to pick the host and find that folder all over again.'
+          )}</p>
+          <p class="max-w-lg leading-8 text-lg mt-4">{t(
+            'Jumpcode 是一个命令行工具，让你从当前终端直接打开项目。首次配对后，运行 ',
+            'Jumpcode is a command-line tool that opens the project from that terminal. Pair once, then run '
+          )}<code class="accent whitespace-nowrap font-semibold">jc client .</code>{t(
+            '，Windows 上的 VS Code 就会通过 Remote-SSH 打开你所在的目录。',
+            ' to open your current folder in VS Code on Windows over Remote-SSH.'
+          )}</p>
           <div class="mt-8 flex flex-wrap items-center gap-3 font-semibold">
             <a class="btn primary" href={home+'start/'}>{t('快速开始','Get started')} →</a>
             <a class="btn" href="#download">↓ {t('下载','Download')}</a>
-            <a class="accent text-sm px-1" href="#scenarios">{t('我该怎么用？','Which setup do I need?')} ↓</a>
+            <a class="accent text-sm px-1" href="#why">{t('为什么用 Jumpcode？','Why Jumpcode?')} ↓</a>
           </div>
         </div>
         <figure class="demo relative font-mono" aria-label={t('命令执行效果示意','Command demonstration')}>
@@ -93,13 +102,28 @@ const platforms = [
           <button id="replay" class="absolute bottom-0 right-3 text-sm">↻ {t('重播演示','Replay demo')}</button>
         </figure>
       </section>
+      <section id="why" class="border-t border-current/15 py-12">
+        <h2 class="text-2xl font-bold">{t('已经有 Remote-SSH，为什么还需要 Jumpcode？','I already use Remote-SSH. Why add Jumpcode?')}</h2>
+        <p class="muted mt-4 leading-7 max-w-4xl">{t(
+          'Remote-SSH 让 VS Code 可以读写 Linux 上的文件。单独开的 SSH 终端和 VS Code 各有自己的工作目录。你在终端里切换目录，编辑器并不知道你想打开哪个项目。',
+          'Remote-SSH lets VS Code read and edit files on Linux. A separate SSH shell has its own working directory. Changing folders in that shell doesn’t tell the editor which project to open.'
+        )}</p>
+        <p class="mt-4 leading-7 max-w-4xl">{t(
+          '比如你在 devvm 上排查测试失败的原因，从 ~/project 切换到 ~/project/api。此时运行 jc client .，Jumpcode 就把当前路径发给 Windows。Windows 根据配对记录找到 devvm，让 VS Code 直接打开 api 目录。项目文件仍留在 Linux。',
+          'Say you’re debugging a test on devvm and switch from ~/project to ~/project/api. Run jc client . and Jumpcode sends the current path to Windows. The pairing record identifies devvm, so VS Code opens the api folder. Your files stay on Linux.'
+        )}</p>
+        <p class="mt-5 border-l-2 pl-4 leading-7 max-w-4xl">{t(
+          '如果你常在独立终端里切换主机和项目，Jumpcode 能省下反复定位目录的操作。如果你一直在 VS Code 的远程终端里工作，或只打开一个固定项目，继续用 Remote-SSH 就够了。',
+          'Jumpcode is most useful if you often switch hosts or projects in a separate terminal. If you work entirely in VS Code’s remote terminal or always open the same project, Remote-SSH alone may be enough.'
+        )}</p>
+      </section>
       <section id="scenarios" class="border-t border-current/15 py-12">
         <h2 class="text-2xl font-bold">{t('你现在在哪个终端？','Which terminal are you using?')}</h2>
         <p class="muted mt-3 mb-6 leading-7">{t('同一个 Linux 项目，有两种打开方式。看你从哪里运行命令，就知道要装哪一端。','You can open the same Linux project from either terminal. Where you run the command determines what to install.')}</p>
         <div class="grid gap-4 md:grid-cols-2">
           <article class="card rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
             <h3 class="font-bold text-xl">{t('在 Linux 里，打开当前目录','On Linux, open the current folder')}</h3>
-            <p class="muted leading-7">{t('比如你刚在虚拟机的 ~/project 里跑完测试，想回到 Windows 改代码。配对后，直接在这个终端运行下面的命令。点号代表当前目录。','You just ran tests in ~/project on a VM and want to edit the code on Windows. After pairing, run this in the same shell. The dot means the current folder.')}</p>
+            <p class="muted leading-7">{t('配对后，在 Linux 里进入要编辑的项目，再运行下面的命令。点号代表当前目录。','After pairing, go to your project folder in Linux and run this command. The dot means the current folder.')}</p>
             <pre class="example"><code>jc client .</code></pre>
             <p class="leading-7">{t('两端都安装 Jumpcode。在 Windows 启动 jc server 并创建配对密钥，在 Linux 完成配对。以后保持服务运行即可。','Install Jumpcode on both systems. Start jc server and create a pairing token on Windows, then pair on Linux. Keep the Windows service running for future requests.')}</p>
             <a class="accent font-semibold mt-auto" href={usage+t('首次使用从-linux-虚拟机打开项目','first-use-open-a-linux-vm-project')}>{t('跟着示例完成首次配对','Pair a Linux VM with Windows')} →</a>
